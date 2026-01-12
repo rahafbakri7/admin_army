@@ -542,6 +542,7 @@ export default function Delegate() {
           </thead>
           <tbody>
             {data.map((r) => (
+              
               <tr key={r.id}>
                 <td style={styles.printTd}>{r.delegate}</td>
                 <td style={styles.printTd}>{r.circle}</td>
@@ -636,7 +637,6 @@ export default function Delegate() {
   );
 }
 
-/* ---------- MODAL (same theme) ---------- */
 const DelegateModal = ({
   modeTitle,
   delegate,
@@ -731,18 +731,19 @@ const DelegateModal = ({
             ادخل
           </button>
         </div>
-      </div>
+      
 
       <div style={styles.modalFooter} dir="ltr">
         <button style={styles.cancelBtnLarge} onClick={onCancel}>
           Cancel
         </button>
       </div>
+      </div>
     </div>
   </div>
+
 );
 
-/* ---------- STYLES ---------- */
 const styles = {
   page: { backgroundColor: "#ebe9dc", minHeight: "100vh", paddingBottom: 50 },
 

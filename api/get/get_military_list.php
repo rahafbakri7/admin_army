@@ -110,17 +110,7 @@ $data = [];
 if ($hasAll) {
     $sql = "
         SELECT 
-            id,
-            affiliation_number,
-            Name,
-            surname,
-            affiliated_province,
-            wire,
-            telephone,
-            Rank_at_the_end_of_service,
-            city_name,
-            dateofedit,
-            receiptdate
+            *
             
         FROM military
         WHERE status = '0'
@@ -160,17 +150,7 @@ if (count($allowedNames) === 0) {
 $ph2 = implode(",", array_fill(0, count($allowedNames), "?"));
 $sql = "
     SELECT 
-        id,
-        affiliation_number,
-        Name,
-        surname,
-        affiliated_province,
-        wire,
-        telephone,
-        Rank_at_the_end_of_service,
-        city_name,
-        dateofedit,
-        receiptdate
+        *
         
     FROM military
     WHERE status = '0'

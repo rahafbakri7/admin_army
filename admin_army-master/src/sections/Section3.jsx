@@ -9,7 +9,7 @@ const isSingle = formData.marital_status === "عازب";
       child_name: "",
       gender: "",
       date_of_birth: "",
-      wifename: "",   // اسم الأم
+      wifename: "",   
     };
 
     setFormData({

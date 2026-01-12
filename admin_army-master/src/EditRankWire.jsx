@@ -190,11 +190,8 @@ export default function EditRankWire() {
         padding: 0,
         boxSizing: "border-box",
         fontFamily: "Tajawal, sans-serif",
-        backgroundColor: "#d9d7aa",
-        backgroundImage: `
-          repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(0,0,0,0.02) 35px, rgba(0,0,0,0.02) 70px),
-          repeating-linear-gradient(-45deg, transparent, transparent 35px, rgba(0,0,0,0.02) 35px, rgba(0,0,0,0.02) 70px)
-        `,
+        backgroundColor: "#ebe9dc",
+        
         backgroundAttachment: "fixed",
       }}
     >

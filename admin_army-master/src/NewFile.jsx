@@ -735,6 +735,9 @@ if (!checkRequiredFields()) return;
   return (
     <>
       <style>{`
+      html,body{
+      overflow-x:hidden;
+      max-width:100%;}
 /* ===== Background ===== */
 body {
   margin: 0;
@@ -757,7 +760,10 @@ body::before {
 
 /* ===== Main Container ===== */
 .main-page {
-  padding: 10px;
+  margin: 0 !important;
+  padding: 0;
+  width:100%;
+
 }
 
 /* ===== Header ===== */
@@ -778,7 +784,7 @@ body::before {
 .form-card {
   background:rgba(248, 236, 187, 0.75);
   border-radius: 20px;
-  padding: 30px;
+  padding: 30px ;
   box-shadow: 0 8px 25px rgba(0,0,0,0.15);
   border: 2px solid rgba(0,0,0,0.2);
 }

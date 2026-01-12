@@ -90,7 +90,7 @@ const styles = {
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
-    padding: "15px",
+    padding: "none",
   },
   card: {
     width: "100%",

@@ -238,7 +238,7 @@ export default function NewAdmin() {
     fd.append("password", form.password);
     fd.append("name", form.name);
     fd.append("access_level", form.access_level);
-
+fd.append("governorate_access", finalGovAccess);
     authFetch(API.ADMIN, {
       method: "POST",
       body: fd,
@@ -422,7 +422,7 @@ table.dataTable td:nth-child(1) {
 const styles = {
   page: {
     minHeight: "100vh",
-    background: "#eef0ebff",
+    background: "#ebe9dc",
     padding: "40px",
     fontFamily: "Tahoma",
   },

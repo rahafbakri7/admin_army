@@ -159,24 +159,44 @@ export default function MembersTable() {
               $("#membersTable").DataTable().destroy();
             }
 
-            // Inside your useEffect where you init DataTable
 const table = $("#membersTable").DataTable({
   destroy: true,
   dom: "Bfrtip",
   pageLength: 50,
-  ordering: true,
+  scrollX: true,
   autoWidth: false,
-  language: {
-    search: "بحث:",
-    lengthMenu: "عرض _MENU_ مدخلات",
-  },
- buttons: [
-      "excelHtml5",
-      "pdfHtml5",   // ✅ PDF button
-      "print",
-      "colvis"
-    ],
+  buttons: [
+    "excelHtml5",
+    "pdfHtml5",
+    "print",
+    {
+      extend: "colvis",
+      columns: ":not(.noVis)" // 👈 اخفِ الأعمدة التي تحمل noVis
+    }
+  ],
+  initComplete: function () {
+    const api = this.api();
+
+    // أخفِ كل الأعمدة
+    api.columns().visible(false, false);
+
+    // أظهر الأعمدة المطلوبة فقط
+    COLUMNS.forEach((col, index) => {
+      if (VISIBLE_COLUMNS.includes(col.key)) {
+        api.column(index).visible(true, false);
+      }
+    });
+
+    // أظهر عمود الإجراءات دائمًا
+    api.column(COLUMNS.length).visible(true, false);
+
+    api.columns.adjust().draw(false);
+  }
 });
+
+
+
+
 
 
 // Append buttons to your toolbar
@@ -263,36 +283,9 @@ const reloadTable = async () => {
       }),
     });
 
-    if (result.success && dtRef.current) {
-      setData(result.data || []); // update React state
-
-      // destroy old datatable
-      if ($.fn.dataTable.isDataTable("#membersTable")) {
-        $("#membersTable").DataTable().destroy();
-      }
-
-      // re-initialize DataTable
-      setTimeout(() => {
-        const table = $("#membersTable").DataTable({
-          destroy: true,
-          dom: "rtip",
-          pageLength: pageLen,
-          ordering: true,
-          autoWidth: false,
-          language: {
-            search: "بحث:",
-            lengthMenu: "عرض _MENU_ مدخلات",
-          },
-        });
-
-        dtRef.current = table;
-
-        // re-apply filters
-        table.page.len(pageLen).draw(false);
-        table.search(searchText).draw(false);
-        table.column(3).search(filterProvince).draw(false);
-        table.column(7).search(filterCity).draw(false);
-      }, 150);
+    if (result.success) {
+      // ✅ React فقط
+      setData(result.data || []);
     }
   } catch (err) {
     console.error("Failed to reload table:", err);
@@ -375,6 +368,53 @@ const reloadTable = async () => {
       }
     });
   };
+const COLUMNS = [
+  { key: "affiliation_number", label: "رقم الانتساب" },
+  { key: "new_affiliation_number", label: "رقم الانتساب الجديد" },
+  { key: "military_affiliation_number", label: "الرقم العسكري" },
+  { key: "Name", label: "الاسم" },
+  { key: "surname", label: "الشهرة" },
+  { key: "father_name", label: "اسم الأب" },
+  { key: "mother_name", label: "اسم الأم" },
+  { key: "sex", label: "الجنس" },
+  { key: "date_of_birth", label: "تاريخ الولادة" },
+  { key: "place_of_birth", label: "مكان الولادة" },
+
+  { key: "marital_status", label: "الحالة الاجتماعية" },
+  { key: "number_wife", label: "عدد الزوجات" },
+  { key: "number_child", label: "عدد الأولاد" },
+  { key: "blood_type", label: "فصيلة الدم" },
+
+  { key: "telephone", label: "رقم الهاتف" },
+  { key: "land_line", label: "الهاتف الأرضي" },
+  { key: "email_address", label: "البريد الإلكتروني" },
+  { key: "city_name", label: "عنوان السكن" },
+  { key: "street_name", label: "الشارع" },
+  { key: "affiliated_province", label: "المحافظة" },
+
+  { key: "Rank_at_the_end_of_service", label: "الرتبة" },
+  { key: "wire", label: "السلك" },
+  { key: "Service_start_date", label: "بدء الخدمة" },
+  { key: "service_end_date", label: "نهاية الخدمة" },
+
+  { key: "income", label: "الدخل" },
+  { key: "name_of_the_bank", label: "اسم المصرف" },
+
+  { key: "dateofedit", label: "تاريخ تعديل المستخدم" },
+  { key: "receiptdate", label: "تاريخ الإيصال" },
+];
+const VISIBLE_COLUMNS = [
+  "affiliation_number",
+  "Name",
+  "surname",
+  "affiliated_province",
+  "wire",
+  "telephone",
+  "Rank_at_the_end_of_service",
+  "city_name",
+  "dateofedit",
+  "receiptdate",
+];
 
   return (
     <div
@@ -448,6 +488,29 @@ const reloadTable = async () => {
           }
 
           .dataTables_info, .dataTables_paginate{ padding-top:10px !important; }
+          /* Fix DataTables Column Visibility RTL */
+.dt-button-collection {
+  direction: rtl !important;
+  text-align: right !important;
+}
+
+.dt-button-collection .dt-button {
+  display: flex !important;
+  flex-direction: row-reverse !important; /* ✔️ on the left */
+  justify-content: space-between !important;
+}
+/* Column visibility dropdown internal scroll */
+.dt-button-collection {
+  max-height: 320px;        /* ← غيّر الرقم حسب رغبتك */
+  overflow-y: auto !important;
+  overflow-x: hidden;
+}
+
+/* تحسين العرض مع RTL */
+.dt-button-collection .dt-button {
+  white-space: nowrap;
+}
+
         `}</style>
 
         <h2 className="page-title">ملفات المنتسبين</h2>
@@ -496,78 +559,98 @@ const reloadTable = async () => {
 
         <table id="membersTable" className="display" style={{ width: "100%" }}>
           <thead>
-            <tr>
-              <th>رقم الانتساب</th>
-              <th>الاسم</th>
-              <th>الشهرة</th>
-              <th>المحافظة</th>
-              <th>السلك</th>
-              <th>رقم الهاتف</th>
-              <th>الرتبة</th>
-              <th>عنوان السكن</th>
-              <th>تاريخ التعديل</th>
-              <th>تاريخ الإيصال</th>
-             
-              <th>إجراءات</th>
-            </tr>
-          </thead>
+  <tr>
+    {COLUMNS.map(col => (
+      <th key={col.key}>{col.label}</th>
+    ))}
+    <th className="noVis">إجراءات</th>
+
+  </tr>
+</thead>
+
 
           <tbody>
-            {data.map((row) => (
-              <tr key={row.id}>
-                <td>{row.affiliation_number}</td>
-                <td>{row.Name}</td>
-                <td>{row.surname}</td>
-                <td>{row.affiliated_province}</td>
-                <td>{row.wire}</td>
-                <td>{row.telephone}</td>
-                <td>{row.Rank_at_the_end_of_service}</td>
-                <td>{row.city_name}</td>
-                <td>{row.dateofedit?.split(" ")[0]}</td>
-                <td>{row.receiptdate}</td>
-                <td>
-                  <div className="actions-wrapper">
-                    <div className="actions-row">
-                      <button className="btn-action btn-gray" onClick={() => updateStatus(row.id, 3, "طرد")}>
-                        طرد
-                      </button>
-                      <button className="btn-action btn-gray" onClick={() => updateStatus(row.id, 2, "استقالة")}>
-                        استقالة
-                      </button>
-                      <button className="btn-action btn-gray" onClick={() => updateStatus(row.id, 1, "وفاة")}>
-                        وفاة
-                      </button>
-                    </div>
+{data.map((row) => {
+    console.log(row); // 👈 هنا بالضبط
+    return (
+      <tr key={row.id}>
+        {COLUMNS.map((col) => (
+          <td key={col.key}>
+            {row[col.key] || ""}
+          </td>
+        ))}
 
-                    <div className="actions-row">
-                      <button
-                        className="btn-action btn-blue"
-                        onClick={() => window.open(`/VeteranCard/${row.id}?autoprint=1`, "_blank")}
-                      >
-                        طباعة
-                      </button>
+      {/* ACTIONS COLUMN (تبقى كما هي) */}
+      <td>
+        <div className="actions-wrapper">
+          <div className="actions-row">
+            <button
+              className="btn-action btn-gray"
+              onClick={() => updateStatus(row.id, 3, "طرد")}
+            >
+              طرد
+            </button>
+            <button
+              className="btn-action btn-gray"
+              onClick={() => updateStatus(row.id, 2, "استقالة")}
+            >
+              استقالة
+            </button>
+            <button
+              className="btn-action btn-gray"
+              onClick={() => updateStatus(row.id, 1, "وفاة")}
+            >
+              وفاة
+            </button>
+          </div>
 
-                      <button className="btn-action btn-green" onClick={() => navigate(`/newfile/${row.id}`)}>
-                        تعديل
-                      </button>
-                      <button className="btn-action btn-lightblue" onClick={() => navigate(`/viewdata/${row.id}`)}>
-                        إظهار
-                      </button>
-                    </div>
+          <div className="actions-row">
+            <button
+              className="btn-action btn-blue"
+              onClick={() =>
+                window.open(`/VeteranCard/${row.id}?autoprint=1`, "_blank")
+              }
+            >
+              طباعة
+            </button>
 
-                    <div className="actions-row">
-                      <button className="btn-action btn-red" onClick={() => deleteRecord(row.id)}>
-                        حذف
-                      </button>
-                      <button className="btn-action btn-darkgreen btn-wide" onClick={() => navigate(`/edit-rank-wire/${row.id}`)}>
-                        تعديل الرتبة والسلك
-                      </button>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
+            <button
+              className="btn-action btn-green"
+              onClick={() => navigate(`/newfile/${row.id}`)}
+            >
+              تعديل
+            </button>
+
+            <button
+              className="btn-action btn-lightblue"
+              onClick={() => navigate(`/viewdata/${row.id}`)}
+            >
+              إظهار
+            </button>
+          </div>
+
+          <div className="actions-row">
+            <button
+              className="btn-action btn-red"
+              onClick={() => deleteRecord(row.id)}
+            >
+              حذف
+            </button>
+
+            <button
+              className="btn-action btn-darkgreen btn-wide"
+              onClick={() => navigate(`/edit-rank-wire/${row.id}`)}
+            >
+              تعديل الرتبة والسلك
+            </button>
+          </div>
+        </div>
+      </td>
+   </tr>
+    );
+  })}
+</tbody>
+
         </table>
 
         {loading && (
